@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Aliado Tech - Carteleria Digital</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+    .box { max-width: 1120px; margin: 0 auto; background: #1e293b; border-radius: 12px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+    .login-box { max-width: 400px; margin: 80px auto; }
+    h1, h2, h3 { margin-top: 0; }
+    input, select, button { padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; margin: 4px 0; }
+    button { background: #e31837; border: none; font-weight: bold; cursor: pointer; }
+    button.sec { background: #0b3d91; }
+    button.ok { background: #16a34a; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .tabs button { margin-right: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
+    th, td { border-bottom: 1px solid #334155; padding: 8px; text-align: left; }
+    .hidden { display: none; }
+    .msg { margin-top: 10px; color: #facc15; font-weight: bold; }
+    .tv-link { color: #38bdf8; text-decoration: none; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div id="loginView" class="box login-box">
+    <h2>Aliado Tech · Acceso</h2>
+    <input id="loginUser" placeholder="Usuario" style="width:100%;box-sizing:border-box;">
+    <input id="loginPass" type="password" placeholder="Contrasena" style="width:100%;box-sizing:border-box;">
+    <button onclick="login()" style="width:100%;margin-top:10px;">Ingresar</button>
+    <div id="loginMsg" class="msg"></div>
+  </div>
+
+  <div id="appView" class="box hidden">
+    <div class="row" style="justify-content:space-between;">
+      <div>
+        <h2 id="welcomeTitle">Panel</h2>
+        <small id="roleBadge"></small>
+      </div>
+      <button class="sec" onclick="logout()">Cerrar sesion</button>
+    </div>
+
+    <div id="superTabs" class="tabs hidden" style="margin-top:14px;">
+      <button class="sec" onclick="showTab('tabAgencias')">Agencias / Pantallas</button>
+      <button class="sec" onclick="showTab('tabUsuarios')">Usuarios y Claves</button>
+      <button class="sec" onclick="showTab('tabItems')">Productos Diarios</button>
+    </div>
+
+    <div id="tabAgencias" class="hidden" style="margin-top:18px;">
+      <h3>Crear / Editar Agencia</h3>
+      <div class="row">
+        <input id="agId" placeholder="ID_Agencia (ej: carniceria)">
+        <input id="agNombre" placeholder="Nombre comercial">
+        <input id="agLogo" placeholder="Logo URL (opcional)">
+        <input id="agPrim" type="color" value="#0b3d91">
+        <input id="agSec" type="color" value="#e31837">
+        <select id="agEstado">
+          <option value="Activo">Activo</option>
+          <option value="SUSPENDIDO">SUSPENDIDO</option>
+        </select>
+        <input id="agMax" type="number" min="1" value="1" style="width:90px;" placeholder="Max TV">
+        <button class="ok" onclick="saveAgencia()">Guardar Agencia</button>
+      </div>
+      <table><thead><tr><th>ID</th><th>Nombre</th><th>Colores</th><th>Estado</th><th>Max TV</th><th>URL TV</th><th>Accion</th></tr></thead><tbody id="agTable"></tbody></table>
+    </div>
+
+    <div id="tabUsuarios" class="hidden" style="margin-top:18px;">
+      <h3>Crear / Cambiar Clave de Cliente</h3>
+      <div class="row">
+        <input id="usName" placeholder="Usuario">
+        <input id="usPass" type="password" placeholder="Nueva contrasena">
+        <select id="usRol">
+          <option value="cliente">cliente</option>
+          <option value="superadmin">superadmin</option>
+        </select>
+        <input id="usAgencia" placeholder="ID_Agencia (o * para admin)">
+        <button class="ok" onclick="saveUsuario()">Guardar Usuario</button>
+      </div>
+      <table><thead><tr><th>Usuario</th><th>Rol</th><th>ID_Agencia</th></tr></thead><tbody id="usTable"></tbody></table>
+    </div>
+
+    <div id="tabItems" style="margin-top:18px;">
+      <h3>Productos / Cortes / Platos del Dia</h3>
+      <div class="row">
+        <input id="itRowIndex" type="hidden">
+        <input id="itId" placeholder="ID (opcional)">
+        <select id="itAgencia"></select>
+        <input id="itDestino" placeholder="Producto / Corte / Destino">
+        <input id="itHora" placeholder="Kg / Almuerzo / 10:00">
+        <input id="itPrecio" placeholder="Precio (ej: 30.00)">
+        <input id="itEstado" placeholder="Estado (Disponible / OFERTA)">
+        <input id="itPantalla" type="number" min="1" value="1" style="width:80px;" placeholder="TV">
+        <input id="itImagen" placeholder="URL Imagen">
+        <input id="itDesc" placeholder="Descripcion">
+        <button class="ok" onclick="saveItem()">Guardar Producto</button>
+        <button class="sec" onclick="clearItemForm()">Limpiar</button>
+      </div>
+      <table><thead><tr><th>Agencia</th><th>Producto</th><th>Precio</th><th>TV</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="itTable"></tbody></table>
+    </div>
+
+    <div id="appMsg" class="msg"></div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbwMMdszyfglMZRGyaybctYL3X6ekUDaTvGbBJJD-ZK3vWQWnFK65spELUrNhYiQTI2Zzg/exec";
+    const BASE_TV_URL = window.location.origin + window.location.pathname.replace(/admin\.html$/i, "");
+    let SESSION = null;
+    let STATE = { agencias: [], items: [], usuarios: [] };
+
+    async function apiPost(payload) {
+      if (SESSION && SESSION.token) payload.token = SESSION.token;
+      const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+      return res.json();
+    }
+
+    async function login() {
+      const usuario = document.getElementById('loginUser').value.trim();
+      const password = document.getElementById('loginPass').value;
+      const data = await apiPost({ action: 'login', usuario, password });
+      if (!data.ok) { document.getElementById('loginMsg').textContent = data.error || 'Error'; return; }
+      SESSION = data;
+      localStorage.setItem('aliado_session', JSON.stringify(SESSION));
+      enterApp();
+    }
+
+    function logout() {
+      localStorage.removeItem('aliado_session');
+      SESSION = null;
+      location.reload();
+    }
+
+    async function enterApp() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      document.getElementById('welcomeTitle').textContent = 'Panel · ' + SESSION.usuario;
+      document.getElementById('roleBadge').textContent = 'Rol: ' + SESSION.rol + ' | Agencia: ' + SESSION.idAgencia;
+
+      if (SESSION.rol === 'superadmin') {
+        document.getElementById('superTabs').classList.remove('hidden');
+        showTab('tabAgencias');
+      } else {
+        showTab('tabItems');
+      }
+      await refreshData();
+    }
+
+    async function refreshData() {
+      const data = await apiPost({ action: 'bootstrap' });
+      if (!data.ok) { logout(); return; }
+      STATE = data;
+      renderAll();
+    }
+
+    function showTab(id) {
+      ['tabAgencias', 'tabUsuarios', 'tabItems'].forEach(t => document.getElementById(t).classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function renderAll() {
+      const sel = document.getElementById('itAgencia');
+      sel.innerHTML = STATE.agencias.map(a => `<option value="${a.id}">${a.id} - ${a.nombre}</option>`).join('');
+
+      document.getElementById('agTable').innerHTML = STATE.agencias.map(a => {
+        const tvUrl = `${BASE_TV_URL}?agencia=${encodeURIComponent(a.id)}&pantalla=1&tipo=carrusel`;
+        return `
+        <tr>
+          <td>${a.id}</td><td>${a.nombre}</td>
+          <td><span style="background:${a.colorPrimario};padding:2px 8px;">P</span> <span style="background:${a.colorSecundario};padding:2px 8px;">S</span></td>
+          <td>${a.estado}</td><td>${a.maxPantallas}</td>
+          <td><a class="tv-link" href="${tvUrl}" target="_blank">Abrir TV</a></td>
+          <td><button class="sec" onclick='editAgencia(${JSON.stringify(a)})'>Editar</button></td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById('usTable').innerHTML = STATE.usuarios.map(u => `
+        <tr><td>${u.usuario}</td><td>${u.rol}</td><td>${u.idAgencia}</td></tr>`).join('');
+
+      document.getElementById('itTable').innerHTML = STATE.items.map(it => `
+        <tr>
+          <td>${it.idAgencia}</td><td>${it.destino}</td><td>S/ ${it.precio}</td><td>${it.pantalla}</td><td>${it.estado}</td>
+          <td>
+            <button class="sec" onclick='editItem(${JSON.stringify(it)})'>Editar</button>
+            <button onclick='deleteItem("${it.id}")'>Borrar</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function editAgencia(a) {
+      agId.value = a.id; agNombre.value = a.nombre; agLogo.value = a.logo || '';
+      agPrim.value = a.colorPrimario || '#0b3d91'; agSec.value = a.colorSecundario || '#e31837';
+      agEstado.value = a.estado || 'Activo'; agMax.value = a.maxPantallas || 1;
+    }
+
+    async function saveAgencia() {
+      const data = await apiPost({
+        action: 'save_agencia',
+        agencia: {
+          id: agId.value.trim(), nombre: agNombre.value.trim(), logo: agLogo.value.trim(),
+          colorPrimario: agPrim.value, colorSecundario: agSec.value,
+          estado: agEstado.value, maxPantallas: Number(agMax.value || 1)
+        }
+      });
+      document.getElementById('appMsg').textContent = data.ok ? 'Agencia guardada' : data.error;
+      if (data.ok) refreshData();
+    }
+
+    async function saveUsuario() {
+      const rawPass = usPass.value;
+      const data = await apiPost({
+        action: 'save_usuario',
+        usuarioData: { usuario: usName.value.trim(), password: rawPass, rol: usRol.value, idAgencia: usAgencia.value.trim() }
+      });
+      document.getElementById('appMsg').textContent = data.ok ? 'Usuario guardado' : data.error;
+      usPass.value = '';
+      if (data.ok) refreshData();
+    }
+
+    function editItem(it) {
+      itRowIndex.value = it.rowIndex; itId.value = it.id; itAgencia.value = it.idAgencia;
+      itDestino.value = it.destino; itHora.value = it.hora; itPrecio.value = it.precio;
+      itEstado.value = it.estado; itPantalla.value = it.pantalla; itImagen.value = it.imagen || ''; itDesc.value = it.descripcion || '';
+    }
+
+    function clearItemForm() {
+      itRowIndex.value = ''; itId.value = ''; itDestino.value = ''; itHora.value = '';
+      itPrecio.value = ''; itEstado.value = 'Disponible'; itPantalla.value = 1; itImagen.value = ''; itDesc.value = '';
+    }
+
+    async function saveItem() {
+      const data = await apiPost({
+        action: 'save_item',
+        item: {
+          rowIndex: itRowIndex.value, id: itId.value.trim(), idAgencia: itAgencia.value,
+          destino: itDestino.value.trim(), hora: itHora.value.trim(), precio: itPrecio.value.trim(),
+          estado: itEstado.value.trim(), pantalla: Number(itPantalla.value || 1),
+          imagen: itImagen.value.trim(), descripcion: itDesc.value.trim()
+        }
+      });
+      document.getElementById('appMsg').textContent = data.ok ? 'Producto guardado' : data.error;
+      if (data.ok) { clearItemForm(); refreshData(); }
+    }
+
+    async function deleteItem(id) {
+      const data = await apiPost({ action: 'delete_item', id });
+      document.getElementById('appMsg').textContent = data.ok ? 'Eliminado' : data.error;
+      if (data.ok) refreshData();
+    }
+
+    const saved = localStorage.getItem('aliado_session');
+    if (saved) { SESSION = JSON.parse(saved); enterApp(); }
+  </script>
+</body>
+</html>
+admin.html
+Displaying admin.html.
