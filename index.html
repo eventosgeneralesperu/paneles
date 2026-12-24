@@ -1,254 +1,428 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Panel Aliado Tech - Cartelería Digital</title>
-  <style>
-    body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
-    .box { max-width: 1080px; margin: 0 auto; background: #1e293b; border-radius: 12px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
-    .login-box { max-width: 400px; margin: 80px auto; }
-    h1, h2, h3 { margin-top: 0; }
-    input, select, button { padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; margin: 4px 0; }
-    button { background: #e31837; border: none; font-weight: bold; cursor: pointer; }
-    button.sec { background: #0b3d91; }
-    button.ok { background: #16a34a; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .tabs button { margin-right: 8px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
-    th, td { border-bottom: 1px solid #334155; padding: 8px; text-align: left; }
-    .hidden { display: none; }
-    .msg { margin-top: 10px; color: #facc15; font-weight: bold; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carteleria Digital - Aliado Tech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-primario: #0b3d91;
+            --color-secundario: #e31837;
+            --bg-oscuro: #0a0f1d;
+        }
+        * { box-sizing: border-box; }
+        body, html {
+            margin: 0; padding: 0;
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-oscuro);
+            color: #ffffff;
+            height: 100vh;
+            overflow: hidden;
+            transition: box-shadow 0.3s ease;
+        }
+        @keyframes flash-update {
+            0% { box-shadow: inset 0 0 0 0px rgba(241, 196, 15, 0); }
+            10% { box-shadow: inset 0 0 0 20px rgba(241, 196, 15, 0.9); }
+            100% { box-shadow: inset 0 0 0 0px rgba(241, 196, 15, 0); }
+        }
+        .actualizacion-flash { animation: flash-update 1.5s ease-out; }
+        .header {
+            background: linear-gradient(135deg, var(--color-primario), var(--color-secundario));
+            padding: 15px 40px;
+            display: flex; align-items: center; justify-content: space-between;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.6);
+            border-bottom: 4px solid rgba(255,255,255,0.2);
+        }
+        .agencia-info { display: flex; align-items: center; gap: 20px; }
+        .logo-img { height: 70px; max-width: 250px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); display: none; }
+        .nombre-agencia { font-size: 2.5rem; font-weight: 900; text-transform: uppercase; letter-spacing: 2px; margin: 0; color: #ffffff; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        .reloj { font-size: 3rem; font-weight: 900; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        .board-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 25px;
+            padding: 30px;
+        }
+        .aviso-bloqueo {
+            grid-column: 1 / -1;
+            background: #141c2c;
+            border: 2px solid #f1c40f;
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            max-width: 720px;
+            margin: 60px auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+        .aviso-bloqueo h2 { font-size: 2rem; color: #f1c40f; margin: 0 0 15px 0; text-transform: uppercase; }
+        .aviso-bloqueo p { font-size: 1.2rem; color: #ecf0f1; line-height: 1.5; margin: 0; }
+        .ruta-card {
+            background: #141c2c; border-radius: 12px;
+            border-left: 12px solid var(--color-secundario);
+            padding: 20px; display: flex; flex-direction: column;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+        }
+        .destino-container { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        .bus-icon { width: 40px; height: 40px; fill: #ffffff; opacity: 0.8; }
+        .destino { font-size: 2.5rem; font-weight: 900; text-transform: uppercase; margin: 0; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .dato-box { background: rgba(0,0,0,0.4); padding: 15px; border-radius: 10px; text-align: center; border: 1px solid rgba(255,255,255,0.1); }
+        .dato-label { font-size: 0.9rem; color: #bdc3c7; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; font-weight: 700; }
+        .dato-valor { font-size: 2rem; font-weight: 900; color: #f1c40f; }
+        .precio-valor { color: #2ecc71; }
+        .chip-estado { display: block; margin-top: 15px; padding: 12px; border-radius: 8px; font-size: 1.4rem; font-weight: 900; text-align: center; text-transform: uppercase; letter-spacing: 2px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .estado-atiempo { background-color: #27ae60; color: white; }
+        .estado-demorado { background-color: #f39c12; color: black; }
+        .estado-agotado { background-color: #7f8c8d; color: white; }
+        .estado-embarcando { background-color: #2ecc71; color: black; animation: latido 1.5s infinite; }
+        @keyframes latido {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7); }
+            50% { transform: scale(1.03); box-shadow: 0 0 20px 10px rgba(46, 204, 113, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); }
+        }
+        .comida-card {
+            background: #1a1a1a;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+            border: 2px solid rgba(255,255,255,0.1);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .comida-img-box { width: 100%; height: 220px; background-color: #2c3e50; position: relative; }
+        .comida-img { width: 100%; height: 100%; object-fit: cover; }
+        .comida-precio-badge {
+            position: absolute; bottom: -20px; right: 20px;
+            background: var(--color-secundario); color: #ffffff;
+            font-size: 2.2rem; font-weight: 900; padding: 8px 20px;
+            border-radius: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            border: 3px solid #1a1a1a;
+        }
+        .comida-estado-badge {
+            position: absolute; top: 15px; left: 15px;
+            background: #f1c40f; color: #000000;
+            font-weight: 900; padding: 6px 14px; border-radius: 8px;
+            text-transform: uppercase; font-size: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+        }
+        .comida-agotado { background: #c0392b; color: white; }
+        .comida-info { padding: 25px 20px 20px 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .comida-titulo { font-size: 2rem; font-weight: 900; text-transform: uppercase; margin: 0 0 10px 0; color: #ffffff; }
+        .comida-desc { font-size: 1.1rem; color: #bdc3c7; margin: 0; line-height: 1.4; }
+        .carrusel-wrapper {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 170px);
+            background: #141c2c;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.7);
+            border: 3px solid rgba(255,255,255,0.15);
+            animation: fadeInCarrusel 0.6s ease;
+        }
+        @keyframes fadeInCarrusel {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .carrusel-marca-banner {
+            background: linear-gradient(90deg, var(--color-primario), var(--color-secundario));
+            padding: 16px 32px;
+            text-align: center;
+            border-bottom: 3px solid rgba(255,255,255,0.2);
+        }
+        .carrusel-marca-texto {
+            margin: 0;
+            font-size: clamp(2.4rem, 5.5vw, 4.8rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #ffffff;
+            text-shadow: 0 4px 14px rgba(0,0,0,0.55);
+            line-height: 1.05;
+        }
+        .carrusel-cuerpo {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 32px;
+            min-height: 0;
+        }
+        .carrusel-img-box {
+            flex: 1.15;
+            height: 100%;
+            background: #1a1a1a;
+            position: relative;
+        }
+        .carrusel-img { width: 100%; height: 100%; object-fit: cover; }
+        .carrusel-info {
+            flex: 1;
+            padding: 32px 44px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 18px;
+        }
+        .carrusel-titulo {
+            font-size: clamp(2.2rem, 4.2vw, 3.8rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            margin: 0;
+            line-height: 1.1;
+            color: #ffffff;
+        }
+        .carrusel-desc { font-size: 1.6rem; color: #bdc3c7; margin: 0; }
+        .carrusel-precio {
+            display: inline-block;
+            align-self: flex-start;
+            background: var(--color-secundario);
+            color: #ffffff;
+            font-size: clamp(2.6rem, 5vw, 4.2rem);
+            font-weight: 900;
+            padding: 12px 32px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+        }
+        @media (orientation: portrait) {
+            .header { flex-direction: column; text-align: center; padding: 20px; gap: 15px; }
+            .agencia-info { justify-content: center; }
+            .reloj { font-size: 2.5rem; }
+            .board-container { grid-template-columns: 1fr; gap: 20px; padding: 20px; overflow-y: auto; }
+            .ruta-card { padding: 15px; }
+            .destino { font-size: 2.2rem; }
+            .dato-valor { font-size: 1.8rem; }
+            .chip-estado { font-size: 1.2rem; padding: 10px; }
+            .carrusel-wrapper { height: auto; min-height: calc(100vh - 220px); }
+            .carrusel-cuerpo { flex-direction: column; gap: 0; }
+            .carrusel-img-box { width: 100%; height: 280px; flex: none; }
+            .carrusel-info { padding: 24px; text-align: center; align-items: center; }
+            .carrusel-precio { align-self: center; }
+        }
+    </style>
 </head>
 <body>
-  <div id="loginView" class="box login-box">
-    <h2>Aliado Tech · Acceso</h2>
-    <input id="loginUser" placeholder="Usuario" style="width:100%;box-sizing:border-box;">
-    <input id="loginPass" type="password" placeholder="Contraseña" style="width:100%;box-sizing:border-box;">
-    <button onclick="login()" style="width:100%;margin-top:10px;">Ingresar</button>
-    <div id="loginMsg" class="msg"></div>
-  </div>
-
-  <div id="appView" class="box hidden">
-    <div class="row" style="justify-content:space-between;">
-      <div>
-        <h2 id="welcomeTitle">Panel</h2>
-        <small id="roleBadge"></small>
-      </div>
-      <button class="sec" onclick="logout()">Cerrar sesión</button>
+    <div class="header">
+        <div class="agencia-info">
+            <img id="logo-agencia" class="logo-img" src="" alt="">
+            <h1 id="nombre-agencia" class="nombre-agencia">Cargando...</h1>
+        </div>
+        <div id="reloj-local" class="reloj">00:00</div>
     </div>
+    <div id="board-container" class="board-container"></div>
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbwMMdszyfglMZRGyaybctYL3X6ekUDaTvGbBJJD-ZK3vWQWnFK65spELUrNhYiQTI2Zzg/exec";
+        const params = new URLSearchParams(window.location.search);
+        const agenciaFiltro = params.get('agencia') || 'civa';
+        const pantallaFiltro = params.get('pantalla') || '';
+        const tipoNegocio = params.get('tipo') || 'terminal';
 
-    <div id="superTabs" class="tabs hidden" style="margin-top:14px;">
-      <button class="sec" onclick="showTab('tabAgencias')">Agencias / Pantallas</button>
-      <button class="sec" onclick="showTab('tabUsuarios')">Usuarios y Claves</button>
-      <button class="sec" onclick="showTab('tabItems')">Productos Diarios</button>
-    </div>
+        let datosAnteriores = "";
+        let nombreComercioActual = "Aliado Tech";
+        let itemsCarrusel = [];
+        let indiceCarrusel = 0;
+        let timerCarrusel = null;
+        const sonidoAlerta = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
 
-    <div id="tabAgencias" class="hidden" style="margin-top:18px;">
-      <h3>Crear / Editar Agencia</h3>
-      <div class="row">
-        <input id="agId" placeholder="ID_Agencia (ej: carniceria)">
-        <input id="agNombre" placeholder="Nombre comercial">
-        <input id="agLogo" placeholder="Logo URL (opcional)">
-        <input id="agPrim" type="color" value="#0b3d91">
-        <input id="agSec" type="color" value="#e31837">
-        <select id="agEstado">
-          <option value="Activo">Activo</option>
-          <option value="SUSPENDIDO">SUSPENDIDO</option>
-        </select>
-        <input id="agMax" type="number" min="1" value="1" style="width:90px;" placeholder="Max TV">
-        <button class="ok" onclick="saveAgencia()">Guardar Agencia</button>
-      </div>
-      <table><thead><tr><th>ID</th><th>Nombre</th><th>Colores</th><th>Estado</th><th>Max TV</th><th>Acción</th></tr></thead><tbody id="agTable"></tbody></table>
-    </div>
+        async function cargarDatos() {
+            try {
+                const url = `${API_URL}?agencia=${encodeURIComponent(agenciaFiltro)}&pantalla=${encodeURIComponent(pantallaFiltro)}`;
+                const respuesta = await fetch(url);
+                const textoObtenido = await respuesta.text();
+                const datos = JSON.parse(textoObtenido);
 
-    <div id="tabUsuarios" class="hidden" style="margin-top:18px;">
-      <h3>Crear / Cambiar Clave de Cliente</h3>
-      <div class="row">
-        <input id="usName" placeholder="Usuario">
-        <input id="usPass" type="password" placeholder="Nueva contraseña">
-        <select id="usRol">
-          <option value="cliente">cliente</option>
-          <option value="superadmin">superadmin</option>
-        </select>
-        <input id="usAgencia" placeholder="ID_Agencia (o * para admin)">
-        <button class="ok" onclick="saveUsuario()">Guardar Usuario</button>
-      </div>
-      <table><thead><tr><th>Usuario</th><th>Rol</th><th>ID_Agencia</th></tr></thead><tbody id="usTable"></tbody></table>
-    </div>
+                if (datos.agencia) {
+                    aplicarBranding(datos.agencia);
 
-    <div id="tabItems" style="margin-top:18px;">
-      <h3>Productos / Cortes / Platos del Día</h3>
-      <div class="row">
-        <input id="itRowIndex" type="hidden">
-        <input id="itId" placeholder="ID (opcional)">
-        <select id="itAgencia"></select>
-        <input id="itDestino" placeholder="Producto / Corte / Destino">
-        <input id="itHora" placeholder="Kg / Almuerzo / 10:00">
-        <input id="itPrecio" placeholder="Precio (ej: 30.00)">
-        <input id="itEstado" placeholder="Estado (Disponible / OFERTA)">
-        <input id="itPantalla" type="number" min="1" value="1" style="width:80px;" placeholder="TV">
-        <input id="itImagen" placeholder="URL Imagen">
-        <input id="itDesc" placeholder="Descripción">
-        <button class="ok" onclick="saveItem()">Guardar Producto</button>
-        <button class="sec" onclick="clearItemForm()">Limpiar</button>
-      </div>
-      <table><thead><tr><th>Agencia</th><th>Producto</th><th>Precio</th><th>TV</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="itTable"></tbody></table>
-    </div>
+                    if (datos.bloqueado) {
+                        mostrarBloqueo(datos.motivo, datos.maxPantallas);
+                        return;
+                    }
 
-    <div id="appMsg" class="msg"></div>
-  </div>
-
-  <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbwMMdszyfglMZRGyaybctYL3X6ekUDaTvGbBJJD-ZK3vWQWnFK65spELUrNhYiQTI2Zzg/exec";
-    let SESSION = null;
-    let STATE = { agencias: [], items: [], usuarios: [] };
-
-    async function sha256(str) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-
-    async function apiPost(payload) {
-      if (SESSION && SESSION.token) payload.token = SESSION.token;
-      const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
-      return res.json();
-    }
-
-    async function login() {
-      const usuario = document.getElementById('loginUser').value.trim();
-      const password = document.getElementById('loginPass').value;
-      const hash = await sha256(password);
-      const data = await apiPost({ action: 'login', usuario, password: hash });
-      if (!data.ok) { document.getElementById('loginMsg').textContent = data.error || 'Error'; return; }
-      SESSION = data;
-      localStorage.setItem('aliado_session', JSON.stringify(SESSION));
-      enterApp();
-    }
-
-    function logout() {
-      localStorage.removeItem('aliado_session');
-      SESSION = null;
-      location.reload();
-    }
-
-    async function enterApp() {
-      document.getElementById('loginView').classList.add('hidden');
-      document.getElementById('appView').classList.remove('hidden');
-      document.getElementById('welcomeTitle').textContent = 'Panel · ' + SESSION.usuario;
-      document.getElementById('roleBadge').textContent = 'Rol: ' + SESSION.rol + ' | Agencia: ' + SESSION.idAgencia;
-
-      if (SESSION.rol === 'superadmin') {
-        document.getElementById('superTabs').classList.remove('hidden');
-        showTab('tabAgencias');
-      } else {
-        showTab('tabItems');
-      }
-      await refreshData();
-    }
-
-    async function refreshData() {
-      const data = await apiPost({ action: 'bootstrap' });
-      if (!data.ok) { logout(); return; }
-      STATE = data;
-      renderAll();
-    }
-
-    function showTab(id) {
-      ['tabAgencias', 'tabUsuarios', 'tabItems'].forEach(t => document.getElementById(t).classList.add('hidden'));
-      document.getElementById(id).classList.remove('hidden');
-    }
-
-    function renderAll() {
-      const sel = document.getElementById('itAgencia');
-      sel.innerHTML = STATE.agencias.map(a => `<option value="${a.id}">${a.id} - ${a.nombre}</option>`).join('');
-
-      document.getElementById('agTable').innerHTML = STATE.agencias.map(a => `
-        <tr>
-          <td>${a.id}</td><td>${a.nombre}</td>
-          <td><span style="background:${a.colorPrimario};padding:2px 8px;">P</span> <span style="background:${a.colorSecundario};padding:2px 8px;">S</span></td>
-          <td>${a.estado}</td><td>${a.maxPantallas}</td>
-          <td><button class="sec" onclick='editAgencia(${JSON.stringify(a)})'>Editar</button></td>
-        </tr>`).join('');
-
-      document.getElementById('usTable').innerHTML = STATE.usuarios.map(u => `
-        <tr><td>${u.usuario}</td><td>${u.rol}</td><td>${u.idAgencia}</td></tr>`).join('');
-
-      document.getElementById('itTable').innerHTML = STATE.items.map(it => `
-        <tr>
-          <td>${it.idAgencia}</td><td>${it.destino}</td><td>S/ ${it.precio}</td><td>${it.pantalla}</td><td>${it.estado}</td>
-          <td>
-            <button class="sec" onclick='editItem(${JSON.stringify(it)})'>Editar</button>
-            <button onclick='deleteItem("${it.id}")'>Borrar</button>
-          </td>
-        </tr>`).join('');
-    }
-
-    function editAgencia(a) {
-      agId.value = a.id; agNombre.value = a.nombre; agLogo.value = a.logo || '';
-      agPrim.value = a.colorPrimario || '#0b3d91'; agSec.value = a.colorSecundario || '#e31837';
-      agEstado.value = a.estado || 'Activo'; agMax.value = a.maxPantallas || 1;
-    }
-
-    async function saveAgencia() {
-      const data = await apiPost({
-        action: 'save_agencia',
-        agencia: {
-          id: agId.value.trim(), nombre: agNombre.value.trim(), logo: agLogo.value.trim(),
-          colorPrimario: agPrim.value, colorSecundario: agSec.value,
-          estado: agEstado.value, maxPantallas: Number(agMax.value || 1)
+                    const rutasNuevasStr = JSON.stringify(datos.rutas);
+                    if (datosAnteriores !== "" && datosAnteriores !== rutasNuevasStr) {
+                        lanzarAlertaVisualYSonora();
+                    }
+                    datosAnteriores = rutasNuevasStr;
+                    renderizarTarjetas(datos.rutas);
+                } else if (datos.error) {
+                    mostrarError(datos.error);
+                }
+            } catch (error) {
+                console.error("Error conectando a Sheets:", error);
+                mostrarError("No se pudo conectar con el servidor de cartelería.");
+            }
         }
-      });
-      document.getElementById('appMsg').textContent = data.ok ? 'Agencia guardada' : data.error;
-      if (data.ok) refreshData();
-    }
 
-    async function saveUsuario() {
-      const rawPass = usPass.value;
-      const hash = rawPass ? await sha256(rawPass) : '';
-      const data = await apiPost({
-        action: 'save_usuario',
-        usuarioData: { usuario: usName.value.trim(), password: hash, rol: usRol.value, idAgencia: usAgencia.value.trim() }
-      });
-      document.getElementById('appMsg').textContent = data.ok ? 'Usuario guardado' : data.error;
-      usPass.value = '';
-      if (data.ok) refreshData();
-    }
-
-    function editItem(it) {
-      itRowIndex.value = it.rowIndex; itId.value = it.id; itAgencia.value = it.idAgencia;
-      itDestino.value = it.destino; itHora.value = it.hora; itPrecio.value = it.precio;
-      itEstado.value = it.estado; itPantalla.value = it.pantalla; itImagen.value = it.imagen || ''; itDesc.value = it.descripcion || '';
-    }
-
-    function clearItemForm() {
-      itRowIndex.value = ''; itId.value = ''; itDestino.value = ''; itHora.value = '';
-      itPrecio.value = ''; itEstado.value = 'Disponible'; itPantalla.value = 1; itImagen.value = ''; itDesc.value = '';
-    }
-
-    async function saveItem() {
-      const data = await apiPost({
-        action: 'save_item',
-        item: {
-          rowIndex: itRowIndex.value, id: itId.value.trim(), idAgencia: itAgencia.value,
-          destino: itDestino.value.trim(), hora: itHora.value.trim(), precio: itPrecio.value.trim(),
-          estado: itEstado.value.trim(), pantalla: Number(itPantalla.value || 1),
-          imagen: itImagen.value.trim(), descripcion: itDesc.value.trim()
+        function mostrarError(mensaje) {
+            const contenedor = document.getElementById('board-container');
+            contenedor.innerHTML = `
+                <div class="aviso-bloqueo">
+                    <h2>Aviso de Configuracion</h2>
+                    <p>${mensaje}</p>
+                </div>
+            `;
         }
-      });
-      document.getElementById('appMsg').textContent = data.ok ? 'Producto guardado' : data.error;
-      if (data.ok) { clearItemForm(); refreshData(); }
-    }
 
-    async function deleteItem(id) {
-      const data = await apiPost({ action: 'delete_item', id });
-      document.getElementById('appMsg').textContent = data.ok ? 'Eliminado' : data.error;
-      if (data.ok) refreshData();
-    }
+        function mostrarBloqueo(motivo, maxPantallas) {
+            const contenedor = document.getElementById('board-container');
+            if (motivo === "SUSPENDIDO") {
+                contenedor.innerHTML = `
+                    <div class="aviso-bloqueo">
+                        <h2>Servicio Suspendido</h2>
+                        <p>Esta pantalla se encuentra temporalmente inactiva. Para renovar tu suscripcion y reactivarla, contacta a Aliado Tech al <strong>914 972 428</strong>.</p>
+                    </div>
+                `;
+            } else if (motivo === "LIMITE_PANTALLAS") {
+                contenedor.innerHTML = `
+                    <div class="aviso-bloqueo">
+                        <h2>Pantalla No Activada en tu Plan</h2>
+                        <p>Tu plan actual permite hasta <strong>${maxPantallas || 1}</strong> pantalla(s) independiente(s). Solicita la activacion de una pantalla adicional con Aliado Tech al <strong>914 972 428</strong>.</p>
+                    </div>
+                `;
+            }
+        }
 
-    const saved = localStorage.getItem('aliado_session');
-    if (saved) { SESSION = JSON.parse(saved); enterApp(); }
-  </script>
+        function lanzarAlertaVisualYSonora() {
+            sonidoAlerta.play().catch(e => console.log("Navegador bloqueo el autoplay del sonido"));
+            document.body.classList.add('actualizacion-flash');
+            setTimeout(() => {
+                document.body.classList.remove('actualizacion-flash');
+            }, 1500);
+        }
+
+        function aplicarBranding(agencia) {
+            document.documentElement.style.setProperty('--color-primario', agencia.colorPrimario);
+            document.documentElement.style.setProperty('--color-secundario', agencia.colorSecundario);
+            nombreComercioActual = (agencia.nombre && agencia.nombre.trim() !== "") ? agencia.nombre.trim() : agenciaFiltro;
+
+            const logoEl = document.getElementById('logo-agencia');
+            const nombreEl = document.getElementById('nombre-agencia');
+            if (agencia.logo && agencia.logo.trim() !== "") {
+                logoEl.src = agencia.logo;
+                logoEl.style.display = 'block';
+                nombreEl.style.display = 'none';
+            } else {
+                logoEl.style.display = 'none';
+                nombreEl.style.display = 'block';
+                nombreEl.textContent = nombreComercioActual;
+            }
+        }
+
+        function renderizarTarjetas(items) {
+            const contenedor = document.getElementById('board-container');
+            const itemsFiltrados = pantallaFiltro ? items.filter(r => r.asignacionPantalla == pantallaFiltro) : items;
+
+            if (tipoNegocio === 'carrusel') {
+                itemsCarrusel = itemsFiltrados;
+                if (itemsCarrusel.length === 0) return;
+                if (indiceCarrusel >= itemsCarrusel.length) indiceCarrusel = 0;
+                dibujarSlideCarrusel(contenedor, itemsCarrusel[indiceCarrusel]);
+
+                if (!timerCarrusel) {
+                    timerCarrusel = setInterval(() => {
+                        if (itemsCarrusel.length === 0) return;
+                        indiceCarrusel = (indiceCarrusel + 1) % itemsCarrusel.length;
+                        dibujarSlideCarrusel(contenedor, itemsCarrusel[indiceCarrusel]);
+                    }, 10000);
+                }
+                return;
+            }
+
+            contenedor.innerHTML = '';
+            itemsFiltrados.forEach(item => {
+                if (tipoNegocio === 'comida') {
+                    dibujarTarjetaComida(contenedor, item);
+                } else {
+                    dibujarTarjetaTerminal(contenedor, item);
+                }
+            });
+        }
+
+        function dibujarSlideCarrusel(contenedor, item) {
+            const imgUrl = (item.imagen && item.imagen.trim() !== '')
+                ? item.imagen
+                : 'https://images.unsplash.com/photo-1551028150-64b9f398f678?w=900&q=80';
+            const estadoHtml = (item.estadoBus && item.estadoBus.trim() !== '')
+                ? `<span class="comida-estado-badge ${item.estadoBus.toLowerCase().includes('agotado') ? 'comida-agotado' : ''}">${item.estadoBus}</span>`
+                : '';
+
+            contenedor.innerHTML = `
+                <div class="carrusel-wrapper">
+                    <div class="carrusel-marca-banner">
+                        <h2 class="carrusel-marca-texto">${nombreComercioActual}</h2>
+                    </div>
+                    <div class="carrusel-cuerpo">
+                        <div class="carrusel-img-box">
+                            ${estadoHtml}
+                            <img class="carrusel-img" src="${imgUrl}" alt="${item.destino}">
+                        </div>
+                        <div class="carrusel-info">
+                            <h3 class="carrusel-titulo">${item.destino}</h3>
+                            <p class="carrusel-desc">${item.descripcion || 'Corte fresco del dia.'}</p>
+                            <div class="carrusel-precio">S/ ${item.precio}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function dibujarTarjetaTerminal(contenedor, ruta) {
+            let claseEstado = 'estado-atiempo';
+            let estadoTexto = (ruta.estadoBus || 'A TIEMPO').toUpperCase();
+            if (estadoTexto.includes('EMBARCANDO')) claseEstado = 'estado-embarcando';
+            else if (estadoTexto.includes('DEMORADO') || estadoTexto.includes('RETRASADO')) claseEstado = 'estado-demorado';
+            else if (estadoTexto.includes('AGOTADO') || estadoTexto.includes('CANCELADO')) claseEstado = 'estado-agotado';
+            contenedor.innerHTML += `
+                <div class="ruta-card">
+                    <div class="destino-container">
+                        <svg class="bus-icon" viewBox="0 0 24 24"><path d="M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm9 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm1.5-6H6V6h12v5z"/></svg>
+                        <h2 class="destino">${ruta.destino}</h2>
+                    </div>
+                    <div class="info-grid">
+                        <div class="dato-box"><div class="dato-label">SALIDA</div><div class="dato-valor">⏱ ${ruta.hora}</div></div>
+                        <div class="dato-box"><div class="dato-label">TARIFA</div><div class="dato-valor precio-valor">S/ ${ruta.precio}</div></div>
+                    </div>
+                    <span class="chip-estado ${claseEstado}">${estadoTexto}</span>
+                </div>
+            `;
+        }
+
+        function dibujarTarjetaComida(contenedor, plato) {
+            let estadoHtml = '';
+            if (plato.estadoBus && plato.estadoBus.trim() !== '') {
+                let esAgotado = plato.estadoBus.toLowerCase().includes('agotado') ? 'comida-agotado' : '';
+                estadoHtml = `<span class="comida-estado-badge ${esAgotado}">${plato.estadoBus}</span>`;
+            }
+            let imgUrl = (plato.imagen && plato.imagen.trim() !== '') ? plato.imagen : 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80';
+            contenedor.innerHTML += `
+                <div class="comida-card">
+                    <div class="comida-img-box">
+                        ${estadoHtml}
+                        <img class="comida-img" src="${imgUrl}" alt="${plato.destino}">
+                        <div class="comida-precio-badge">S/ ${plato.precio}</div>
+                    </div>
+                    <div class="comida-info">
+                        <h2 class="comida-titulo">${plato.destino}</h2>
+                        <p class="comida-desc">${plato.descripcion || 'Preparado al momento con ingredientes frescos.'}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        setInterval(() => {
+            const ahora = new Date();
+            document.getElementById('reloj-local').textContent = ahora.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+        }, 1000);
+
+        document.body.addEventListener('click', () => {
+            sonidoAlerta.load();
+        }, { once: true });
+
+        cargarDatos();
+        setInterval(cargarDatos, 60000);
+    </script>
 </body>
 </html>
