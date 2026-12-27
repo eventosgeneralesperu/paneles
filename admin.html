@@ -19,7 +19,7 @@
  .tabs button { margin-right: 8px; }
  table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
  th, td { border-bottom: 1px solid #334155; padding: 8px; text-align: left; }
- .hidden { display: none; }
+ .hidden { display: none !important; }
  .msg { margin-top: 10px; color: #facc15; font-weight: bold; }
  .tv-link { color: #38bdf8; text-decoration: none; font-weight: bold; margin-right: 6px; }
  .modal-bg {
@@ -168,6 +168,7 @@
  }
 
  async function enterApp() {
+ document.getElementById('qrModal').classList.add('hidden');
  document.getElementById('loginView').classList.add('hidden');
  document.getElementById('appView').classList.remove('hidden');
  document.getElementById('welcomeTitle').textContent = 'Panel · ' + SESSION.usuario;
@@ -218,13 +219,13 @@
  }
 
  function sendQrWhatsApp() {
- const texto = `Hola! Aquí tienes el enlace corto para tu pantalla de *${CURRENT_QR_NOMBRE}* (Aliado Tech):\n${CURRENT_QR_URL}`;
+ const texto = `Hola! Aqui tienes el enlace corto para tu pantalla de *${CURRENT_QR_NOMBRE}* (Aliado Tech):\n${CURRENT_QR_URL}`;
  window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank');
  }
 
  function shareWA(idAgencia, nombre) {
  const url = buildShortUrl(idAgencia, 1, 'carrusel');
- const texto = `Hola! Aquí tienes el enlace para tu pantalla de *${nombre}* (Aliado Tech):\n${url}`;
+ const texto = `Hola! Aqui tienes el enlace para tu pantalla de *${nombre}* (Aliado Tech):\n${url}`;
  window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank');
  }
 
@@ -232,9 +233,8 @@
  const sel = document.getElementById('itAgencia');
  sel.innerHTML = STATE.agencias.map(a => `<option value="${a.id}">${a.id} - ${a.nombre}</option>`).join('');
 
- document.getElementById('agTable').innerHTML = STATE.agencias.map(a => {
+ document.getElementById('agTable').innerHTML = STATE.agencias.map((a, idx) => {
  const shortUrl = buildShortUrl(a.id, 1, 'carrusel');
- const safeName = (a.nombre || a.id).replace(/'/g, "\'");
  return `
  <tr>
  <td>${a.id}</td><td>${a.nombre}</td>
@@ -242,24 +242,54 @@
  <td>${a.estado}</td><td>${a.maxPantallas}</td>
  <td>
  <a class="tv-link" href="${shortUrl}" target="_blank">Abrir TV</a>
- <button class="qr" style="padding:6px 10px;" onclick="openQR('${a.id}','${safeName}',1,'carrusel')">QR</button>
- <button class="wa" style="padding:6px 10px;" onclick="shareWA('${a.id}','${safeName}')">WhatsApp</button>
+ <button class="qr" style="padding:6px 10px;" onclick="openQRByIndex(${idx})">QR</button>
+ <button class="wa" style="padding:6px 10px;" onclick="shareWAByIndex(${idx})">WhatsApp</button>
  </td>
- <td><button class="sec" onclick='editAgencia(${JSON.stringify(a)})'>Editar</button></td>
+ <td><button class="sec" onclick="editAgenciaByIndex(${idx})">Editar</button></td>
  </tr>`;
  }).join('');
 
  document.getElementById('usTable').innerHTML = STATE.usuarios.map(u => `
  <tr><td>${u.usuario}</td><td>${u.rol}</td><td>${u.idAgencia}</td></tr>`).join('');
 
- document.getElementById('itTable').innerHTML = STATE.items.map(it => `
+ document.getElementById('itTable').innerHTML = STATE.items.map((it, idx) => `
  <tr>
  <td>${it.idAgencia}</td><td>${it.destino}</td><td>S/ ${it.precio}</td><td>${it.pantalla}</td><td>${it.estado}</td>
  <td>
- <button class="sec" onclick='editItem(${JSON.stringify(it)})'>Editar</button>
- <button onclick='deleteItem("${it.id}")'>Borrar</button>
+ <button class="sec" onclick="editItemByIndex(${idx})">Editar</button>
+ <button onclick="deleteItemByIndex(${idx})">Borrar</button>
  </td>
  </tr>`).join('');
+ }
+
+ function openQRByIndex(idx) {
+ const a = STATE.agencias[idx];
+ if (!a) return;
+ openQR(a.id, a.nombre || a.id, 1, 'carrusel');
+ }
+
+ function shareWAByIndex(idx) {
+ const a = STATE.agencias[idx];
+ if (!a) return;
+ shareWA(a.id, a.nombre || a.id);
+ }
+
+ function editAgenciaByIndex(idx) {
+ const a = STATE.agencias[idx];
+ if (!a) return;
+ editAgencia(a);
+ }
+
+ function editItemByIndex(idx) {
+ const it = STATE.items[idx];
+ if (!it) return;
+ editItem(it);
+ }
+
+ function deleteItemByIndex(idx) {
+ const it = STATE.items[idx];
+ if (!it) return;
+ deleteItem(it.id);
  }
 
  function editAgencia(a) {
@@ -323,8 +353,17 @@
  if (data.ok) refreshData();
  }
 
+ document.getElementById('qrModal').classList.add('hidden');
  const saved = localStorage.getItem('aliado_session');
- if (saved) { SESSION = JSON.parse(saved); enterApp(); }
+ if (saved) {
+ try {
+ SESSION = JSON.parse(saved);
+ if (SESSION && SESSION.token) enterApp();
+ else localStorage.removeItem('aliado_session');
+ } catch (e) {
+ localStorage.removeItem('aliado_session');
+ }
+ }
  </script>
 </body>
 </html>
