@@ -1,395 +1,441 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
- <meta charset="UTF-8">
- <meta name="viewport" content="width=device-width, initial-scale=1.0">
- <title>Panel Aliado Tech - Carteleria Digital</title>
- <style>
- body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
- .box { max-width: 1220px; margin: 0 auto; background: #1e293b; border-radius: 12px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
- .login-box { max-width: 400px; margin: 80px auto; }
- h1, h2, h3 { margin-top: 0; }
- input, select, button { padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; margin: 4px 0; }
- button { background: #e31837; border: none; font-weight: bold; cursor: pointer; }
- button.sec { background: #0b3d91; }
- button.ok { background: #16a34a; }
- button.wa { background: #25d366; color: #052e16; }
- button.qr { background: #7c3aed; }
- .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
- .tabs button { margin-right: 8px; }
- table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
- th, td { border-bottom: 1px solid #334155; padding: 8px; text-align: left; }
- .hidden { display: none !important; }
- .msg { margin-top: 10px; color: #facc15; font-weight: bold; }
- .tv-link { color: #38bdf8; text-decoration: none; font-weight: bold; margin-right: 6px; }
- .tv-select { padding: 6px 8px; margin: 0 6px 0 0; border-radius: 6px; font-size: 13px; }
- .modal-bg {
- position: fixed; inset: 0; background: rgba(0,0,0,0.75);
- display: flex; align-items: center; justify-content: center; z-index: 999;
- }
- .modal-card {
- background: #1e293b; border: 2px solid #334155; border-radius: 16px;
- padding: 24px; max-width: 380px; width: 90%; text-align: center;
- box-shadow: 0 20px 50px rgba(0,0,0,0.6);
- }
- .modal-card img { background: #fff; padding: 12px; border-radius: 12px; margin: 12px 0; width: 220px; height: 220px; }
- .short-url-box {
- background: #0f172a; padding: 8px 10px; border-radius: 8px;
- font-size: 12px; word-break: break-all; color: #38bdf8; margin-bottom: 12px;
- }
- </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Aliado Tech - Carteleria Digital</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+    .box { max-width: 1260px; margin: 0 auto; background: #1e293b; border-radius: 12px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+    .login-box { max-width: 400px; margin: 80px auto; }
+    h1, h2, h3 { margin-top: 0; }
+    input, select, button { padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; margin: 4px 0; }
+    button { background: #e31837; border: none; font-weight: bold; cursor: pointer; }
+    button.sec { background: #0b3d91; }
+    button.ok { background: #16a34a; }
+    button.wa { background: #25d366; color: #052e16; }
+    button.qr { background: #7c3aed; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .tabs button { margin-right: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
+    th, td { border-bottom: 1px solid #334155; padding: 8px; text-align: left; }
+    .hidden { display: none !important; }
+    .msg { margin-top: 10px; color: #facc15; font-weight: bold; }
+    .tv-link { color: #38bdf8; text-decoration: none; font-weight: bold; margin-right: 6px; }
+    .tv-select { padding: 6px 8px; margin: 0 6px 0 0; border-radius: 6px; font-size: 13px; }
+    .thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; border: 1px solid #334155; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center; z-index: 999; }
+    .modal-card { background: #1e293b; border: 2px solid #334155; border-radius: 16px; padding: 24px; max-width: 380px; width: 90%; text-align: center; }
+    .modal-card img { background: #fff; padding: 12px; border-radius: 12px; margin: 12px 0; width: 220px; height: 220px; }
+    .short-url-box { background: #0f172a; padding: 8px 10px; border-radius: 8px; font-size: 12px; word-break: break-all; color: #38bdf8; margin-bottom: 12px; }
+  </style>
 </head>
 <body>
- <div id="loginView" class="box login-box">
- <h2>Aliado Tech · Acceso</h2>
- <input id="loginUser" placeholder="Usuario" style="width:100%;box-sizing:border-box;">
- <input id="loginPass" type="password" placeholder="Contrasena" style="width:100%;box-sizing:border-box;">
- <button onclick="login()" style="width:100%;margin-top:10px;">Ingresar</button>
- <div id="loginMsg" class="msg"></div>
- </div>
+  <div id="loginView" class="box login-box">
+    <h2>Aliado Tech · Acceso</h2>
+    <input id="loginUser" placeholder="Usuario" style="width:100%;box-sizing:border-box;">
+    <input id="loginPass" type="password" placeholder="Contrasena" style="width:100%;box-sizing:border-box;">
+    <button onclick="login()" style="width:100%;margin-top:10px;">Ingresar</button>
+    <div id="loginMsg" class="msg"></div>
+  </div>
 
- <div id="appView" class="box hidden">
- <div class="row" style="justify-content:space-between;">
- <div>
- <h2 id="welcomeTitle">Panel</h2>
- <small id="roleBadge"></small>
- </div>
- <button class="sec" onclick="logout()">Cerrar sesion</button>
- </div>
+  <div id="appView" class="box hidden">
+    <div class="row" style="justify-content:space-between;">
+      <div>
+        <h2 id="welcomeTitle">Panel</h2>
+        <small id="roleBadge"></small>
+      </div>
+      <button class="sec" onclick="logout()">Cerrar sesion</button>
+    </div>
 
- <div id="superTabs" class="tabs hidden" style="margin-top:14px;">
- <button class="sec" onclick="showTab('tabAgencias')">Agencias / Pantallas</button>
- <button class="sec" onclick="showTab('tabUsuarios')">Usuarios y Claves</button>
- <button class="sec" onclick="showTab('tabItems')">Productos Diarios</button>
- </div>
+    <div id="superTabs" class="tabs hidden" style="margin-top:14px;">
+      <button class="sec" onclick="showTab('tabAgencias')">Agencias / Pantallas</button>
+      <button class="sec" onclick="showTab('tabUsuarios')">Usuarios y Claves</button>
+      <button class="sec" onclick="showTab('tabItems')">Productos Diarios</button>
+    </div>
 
- <div id="tabAgencias" class="hidden" style="margin-top:18px;">
- <h3>Crear / Editar Agencia</h3>
- <div class="row">
- <input id="agId" placeholder="ID_Agencia (ej: carniceria)">
- <input id="agNombre" placeholder="Nombre comercial">
- <input id="agLogo" placeholder="Logo URL (opcional)">
- <input id="agPrim" type="color" value="#0b3d91">
- <input id="agSec" type="color" value="#e31837">
- <select id="agEstado">
- <option value="Activo">Activo</option>
- <option value="SUSPENDIDO">SUSPENDIDO</option>
- </select>
- <input id="agMax" type="number" min="1" value="1" style="width:90px;" placeholder="Max TV">
- <button class="ok" onclick="saveAgencia()">Guardar Agencia</button>
- </div>
- <table>
- <thead>
- <tr><th>ID</th><th>Nombre</th><th>Colores</th><th>Estado</th><th>Max TV</th><th>Pantalla / QR / WhatsApp</th><th>Accion</th></tr>
- </thead>
- <tbody id="agTable"></tbody>
- </table>
- </div>
+    <div id="tabAgencias" class="hidden" style="margin-top:18px;">
+      <h3>Crear / Editar Agencia</h3>
+      <div class="row">
+        <input id="agId" placeholder="ID_Agencia (ej: carniceria)">
+        <input id="agNombre" placeholder="Nombre comercial">
+        <select id="agTipo">
+          <option value="carrusel">Carrusel / Avícola / Tienda</option>
+          <option value="comida">Restaurante / Comida</option>
+          <option value="terminal">Terminal / Buses</option>
+        </select>
+        <input id="agLogo" placeholder="Logo URL (o sube archivo)">
+        <input id="agLogoFile" type="file" accept="image/*" onchange="uploadImageFromInput(this, 'agLogo', 'agLogoPreview')">
+        <img id="agLogoPreview" class="thumb hidden" alt="Logo">
+        <input id="agPrim" type="color" value="#0b3d91">
+        <input id="agSec" type="color" value="#e31837">
+        <select id="agEstado">
+          <option value="Activo">Activo</option>
+          <option value="SUSPENDIDO">SUSPENDIDO</option>
+        </select>
+        <input id="agMax" type="number" min="1" value="1" style="width:90px;" placeholder="Max TV">
+        <button class="ok" onclick="saveAgencia()">Guardar Agencia</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Nombre</th><th>Tipo</th><th>Colores</th><th>Estado</th><th>Max TV</th><th>Pantalla / QR / WhatsApp</th><th>Accion</th></tr>
+        </thead>
+        <tbody id="agTable"></tbody>
+      </table>
+    </div>
 
- <div id="tabUsuarios" class="hidden" style="margin-top:18px;">
- <h3>Crear / Cambiar Clave de Cliente</h3>
- <div class="row">
- <input id="usName" placeholder="Usuario">
- <input id="usPass" type="password" placeholder="Nueva contrasena">
- <select id="usRol">
- <option value="cliente">cliente</option>
- <option value="superadmin">superadmin</option>
- </select>
- <input id="usAgencia" placeholder="ID_Agencia (o * para admin)">
- <button class="ok" onclick="saveUsuario()">Guardar Usuario</button>
- </div>
- <table><thead><tr><th>Usuario</th><th>Rol</th><th>ID_Agencia</th></tr></thead><tbody id="usTable"></tbody></table>
- </div>
+    <div id="tabUsuarios" class="hidden" style="margin-top:18px;">
+      <h3>Crear / Cambiar Clave de Cliente</h3>
+      <div class="row">
+        <input id="usName" placeholder="Usuario">
+        <input id="usPass" type="password" placeholder="Nueva contrasena">
+        <select id="usRol">
+          <option value="cliente">cliente</option>
+          <option value="superadmin">superadmin</option>
+        </select>
+        <input id="usAgencia" placeholder="ID_Agencia (o * para admin)">
+        <button class="ok" onclick="saveUsuario()">Guardar Usuario</button>
+      </div>
+      <table><thead><tr><th>Usuario</th><th>Rol</th><th>ID_Agencia</th></tr></thead><tbody id="usTable"></tbody></table>
+    </div>
 
- <div id="tabItems" style="margin-top:18px;">
- <h3>Productos / Cortes / Platos del Dia</h3>
- <div class="row">
- <input id="itRowIndex" type="hidden">
- <input id="itId" placeholder="ID (opcional)">
- <select id="itAgencia"></select>
- <input id="itDestino" placeholder="Producto / Corte / Destino">
- <input id="itHora" placeholder="Kg / Almuerzo / 10:00">
- <input id="itPrecio" placeholder="Precio (ej: 30.00)">
- <input id="itEstado" placeholder="Estado (Disponible / OFERTA)">
- <input id="itPantalla" type="number" min="1" value="1" style="width:80px;" placeholder="TV">
- <input id="itImagen" placeholder="URL Imagen">
- <input id="itDesc" placeholder="Descripcion">
- <button class="ok" onclick="saveItem()">Guardar Producto</button>
- <button class="sec" onclick="clearItemForm()">Limpiar</button>
- </div>
- <table><thead><tr><th>Agencia</th><th>Producto</th><th>Precio</th><th>TV</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="itTable"></tbody></table>
- </div>
+    <div id="tabItems" style="margin-top:18px;">
+      <h3>Productos / Cortes / Platos del Dia</h3>
+      <div class="row">
+        <input id="itRowIndex" type="hidden">
+        <input id="itId" placeholder="ID (opcional)">
+        <select id="itAgencia"></select>
+        <input id="itDestino" placeholder="Producto / Corte / Destino">
+        <input id="itHora" placeholder="Kg / Almuerzo / 10:00">
+        <input id="itPrecio" placeholder="Precio (ej: 30.00)">
+        <input id="itEstado" placeholder="Estado (Disponible / OFERTA)">
+        <input id="itPantalla" type="number" min="1" value="1" style="width:80px;" placeholder="TV">
+        <input id="itImagen" placeholder="URL Imagen (o sube foto)">
+        <input id="itImagenFile" type="file" accept="image/*" onchange="uploadImageFromInput(this, 'itImagen', 'itImgPreview')">
+        <img id="itImgPreview" class="thumb hidden" alt="Foto">
+        <input id="itDesc" placeholder="Descripcion">
+        <button class="ok" onclick="saveItem()">Guardar Producto</button>
+        <button class="sec" onclick="clearItemForm()">Limpiar</button>
+      </div>
+      <table><thead><tr><th>Agencia</th><th>Producto</th><th>Precio</th><th>TV</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="itTable"></tbody></table>
+    </div>
 
- <div id="appMsg" class="msg"></div>
- </div>
+    <div id="appMsg" class="msg"></div>
+  </div>
 
- <!-- Modal QR y Enlace Corto -->
- <div id="qrModal" class="modal-bg hidden" onclick="if(event.target===this) closeQR()">
- <div class="modal-card">
- <h3 id="qrTitle" style="margin-bottom:4px;">QR de Pantalla</h3>
- <small id="qrSub" style="color:#94a3b8;">Escanea desde tu celular para instalar o compartir</small><br>
- <img id="qrImg" src="" alt="QR">
- <div id="qrUrlText" class="short-url-box"></div>
- <div class="row" style="justify-content:center;">
- <button class="sec" onclick="copyQrUrl()">Copiar Link</button>
- <button class="wa" onclick="sendQrWhatsApp()">Enviar por WhatsApp</button>
- <button onclick="closeQR()">Cerrar</button>
- </div>
- </div>
- </div>
+  <div id="qrModal" class="modal-bg hidden" onclick="if(event.target===this) closeQR()">
+    <div class="modal-card">
+      <h3 id="qrTitle" style="margin-bottom:4px;">QR de Pantalla</h3>
+      <small style="color:#94a3b8;">Escanea desde tu celular para instalar o compartir</small><br>
+      <img id="qrImg" src="" alt="QR">
+      <div id="qrUrlText" class="short-url-box"></div>
+      <div class="row" style="justify-content:center;">
+        <button class="sec" onclick="copyQrUrl()">Copiar Link</button>
+        <button class="wa" onclick="sendQrWhatsApp()">Enviar por WhatsApp</button>
+        <button onclick="closeQR()">Cerrar</button>
+      </div>
+    </div>
+  </div>
 
- <script>
- const API_URL = "https://script.google.com/macros/s/AKfycbwMMdszyfglMZRGyaybctYL3X6ekUDaTvGbBJJD-ZK3vWQWnFK65spELUrNhYiQTI2Zzg/exec";
- const BASE_TV_URL = window.location.origin + window.location.pathname.replace(/admin\.html$/i, "");
- let SESSION = null;
- let STATE = { agencias: [], items: [], usuarios: [] };
- let CURRENT_QR_URL = "";
- let CURRENT_QR_NOMBRE = "";
- let CURRENT_QR_PANTALLA = 1;
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbwMMdszyfglMZRGyaybctYL3X6ekUDaTvGbBJJD-ZK3vWQWnFK65spELUrNhYiQTI2Zzg/exec";
+    const BASE_TV_URL = window.location.origin + window.location.pathname.replace(/admin\.html$/i, "");
+    let SESSION = null;
+    let STATE = { agencias: [], items: [], usuarios: [] };
+    let CURRENT_QR_URL = "";
+    let CURRENT_QR_NOMBRE = "";
+    let CURRENT_QR_PANTALLA = 1;
 
- async function apiPost(payload) {
- if (SESSION && SESSION.token) payload.token = SESSION.token;
- const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
- return res.json();
- }
+    async function apiPost(payload) {
+      if (SESSION && SESSION.token) payload.token = SESSION.token;
+      const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+      return res.json();
+    }
 
- async function login() {
- const usuario = document.getElementById('loginUser').value.trim();
- const password = document.getElementById('loginPass').value;
- const data = await apiPost({ action: 'login', usuario, password });
- if (!data.ok) { document.getElementById('loginMsg').textContent = data.error || 'Error'; return; }
- SESSION = data;
- localStorage.setItem('aliado_session', JSON.stringify(SESSION));
- enterApp();
- }
+    async function login() {
+      const usuario = document.getElementById('loginUser').value.trim();
+      const password = document.getElementById('loginPass').value;
+      const data = await apiPost({ action: 'login', usuario, password });
+      if (!data.ok) { document.getElementById('loginMsg').textContent = data.error || 'Error'; return; }
+      SESSION = data;
+      localStorage.setItem('aliado_session', JSON.stringify(SESSION));
+      enterApp();
+    }
 
- function logout() {
- localStorage.removeItem('aliado_session');
- SESSION = null;
- location.reload();
- }
+    function logout() {
+      localStorage.removeItem('aliado_session');
+      SESSION = null;
+      location.reload();
+    }
 
- async function enterApp() {
- document.getElementById('qrModal').classList.add('hidden');
- document.getElementById('loginView').classList.add('hidden');
- document.getElementById('appView').classList.remove('hidden');
- document.getElementById('welcomeTitle').textContent = 'Panel · ' + SESSION.usuario;
- document.getElementById('roleBadge').textContent = 'Rol: ' + SESSION.rol + ' | Agencia: ' + SESSION.idAgencia;
+    async function enterApp() {
+      document.getElementById('qrModal').classList.add('hidden');
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      document.getElementById('welcomeTitle').textContent = 'Panel · ' + SESSION.usuario;
+      document.getElementById('roleBadge').textContent = 'Rol: ' + SESSION.rol + ' | Agencia: ' + SESSION.idAgencia;
+      if (SESSION.rol === 'superadmin') {
+        document.getElementById('superTabs').classList.remove('hidden');
+        showTab('tabAgencias');
+      } else {
+        showTab('tabItems');
+      }
+      await refreshData();
+    }
 
- if (SESSION.rol === 'superadmin') {
- document.getElementById('superTabs').classList.remove('hidden');
- showTab('tabAgencias');
- } else {
- showTab('tabItems');
- }
- await refreshData();
- }
+    async function refreshData() {
+      const data = await apiPost({ action: 'bootstrap' });
+      if (!data.ok) { logout(); return; }
+      STATE = data;
+      renderAll();
+    }
 
- async function refreshData() {
- const data = await apiPost({ action: 'bootstrap' });
- if (!data.ok) { logout(); return; }
- STATE = data;
- renderAll();
- }
+    function showTab(id) {
+      ['tabAgencias', 'tabUsuarios', 'tabItems'].forEach(t => document.getElementById(t).classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
 
- function showTab(id) {
- ['tabAgencias', 'tabUsuarios', 'tabItems'].forEach(t => document.getElementById(t).classList.add('hidden'));
- document.getElementById(id).classList.remove('hidden');
- }
+    function compressImageToBase64(file, maxSize) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
 
- function buildShortUrl(idAgencia, pantalla = 1, tipo = 'carrusel') {
- return `${BASE_TV_URL}go.html?c=${encodeURIComponent(idAgencia)}&p=${pantalla}&t=${tipo}`;
- }
+    async function uploadImageFromInput(inputEl, targetInputId, previewId) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      document.getElementById('appMsg').textContent = 'Subiendo imagen...';
+      try {
+        const base64 = await compressImageToBase64(file, 1000);
+        const res = await apiPost({
+          action: 'upload_image',
+          image: { base64, mimeType: 'image/jpeg', nombre: file.name.replace(/\.[^.]+$/, '.jpg') }
+        });
+        if (!res.ok) {
+          document.getElementById('appMsg').textContent = res.error || 'Error al subir imagen';
+          return;
+        }
+        document.getElementById(targetInputId).value = res.url;
+        const prev = document.getElementById(previewId);
+        prev.src = res.url;
+        prev.classList.remove('hidden');
+        document.getElementById('appMsg').textContent = 'Imagen subida a Drive';
+      } catch (e) {
+        document.getElementById('appMsg').textContent = 'No se pudo procesar la imagen';
+      }
+    }
 
- function getSelectedPantalla(idx, maxPantallas) {
- const el = document.getElementById(`tvSel_${idx}`);
- const maxVal = Math.max(1, Number(maxPantallas || 1));
- const val = el ? Number(el.value || 1) : 1;
- return Math.min(Math.max(1, val), maxVal);
- }
+    function buildShortUrl(idAgencia, pantalla = 1, tipo = 'carrusel') {
+      return `${BASE_TV_URL}go.html?c=${encodeURIComponent(idAgencia)}&p=${pantalla}&t=${tipo}`;
+    }
 
- function updateRowTvLink(idx, idAgencia, maxPantallas) {
- const pantalla = getSelectedPantalla(idx, maxPantallas);
- const linkEl = document.getElementById(`tvLink_${idx}`);
- if (linkEl) {
- linkEl.href = buildShortUrl(idAgencia, pantalla, 'carrusel');
- linkEl.textContent = `Abrir TV ${pantalla}`;
- }
- }
+    function getSelectedPantalla(idx, maxPantallas) {
+      const el = document.getElementById(`tvSel_${idx}`);
+      const maxVal = Math.max(1, Number(maxPantallas || 1));
+      const val = el ? Number(el.value || 1) : 1;
+      return Math.min(Math.max(1, val), maxVal);
+    }
 
- function openQR(idAgencia, nombre, pantalla = 1, tipo = 'carrusel') {
- CURRENT_QR_PANTALLA = pantalla;
- CURRENT_QR_URL = buildShortUrl(idAgencia, pantalla, tipo);
- CURRENT_QR_NOMBRE = nombre;
- document.getElementById('qrTitle').textContent = `${nombre} · TV ${pantalla}`;
- document.getElementById('qrUrlText').textContent = CURRENT_QR_URL;
- document.getElementById('qrImg').src =
- `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(CURRENT_QR_URL)}`;
- document.getElementById('qrModal').classList.remove('hidden');
- }
+    function updateRowTvLink(idx, idAgencia, tipoNegocio, maxPantallas) {
+      const pantalla = getSelectedPantalla(idx, maxPantallas);
+      const linkEl = document.getElementById(`tvLink_${idx}`);
+      if (linkEl) {
+        linkEl.href = buildShortUrl(idAgencia, pantalla, tipoNegocio || 'carrusel');
+        linkEl.textContent = `Abrir TV ${pantalla}`;
+      }
+    }
 
- function closeQR() {
- document.getElementById('qrModal').classList.add('hidden');
- }
+    function openQR(idAgencia, nombre, pantalla = 1, tipo = 'carrusel') {
+      CURRENT_QR_PANTALLA = pantalla;
+      CURRENT_QR_URL = buildShortUrl(idAgencia, pantalla, tipo);
+      CURRENT_QR_NOMBRE = nombre;
+      document.getElementById('qrTitle').textContent = `${nombre} · TV ${pantalla}`;
+      document.getElementById('qrUrlText').textContent = CURRENT_QR_URL;
+      document.getElementById('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(CURRENT_QR_URL)}`;
+      document.getElementById('qrModal').classList.remove('hidden');
+    }
 
- function copyQrUrl() {
- navigator.clipboard.writeText(CURRENT_QR_URL);
- document.getElementById('appMsg').textContent = 'Enlace corto copiado: ' + CURRENT_QR_URL;
- }
+    function closeQR() { document.getElementById('qrModal').classList.add('hidden'); }
 
- function sendQrWhatsApp() {
- const texto = `Hola! Aqui tienes el enlace corto para tu Pantalla ${CURRENT_QR_PANTALLA} de *${CURRENT_QR_NOMBRE}* (Aliado Tech):
-${CURRENT_QR_URL}`;
- window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank');
- }
+    function copyQrUrl() {
+      navigator.clipboard.writeText(CURRENT_QR_URL);
+      document.getElementById('appMsg').textContent = 'Enlace corto copiado: ' + CURRENT_QR_URL;
+    }
 
- function shareWA(idAgencia, nombre, pantalla = 1) {
- const url = buildShortUrl(idAgencia, pantalla, 'carrusel');
- const texto = `Hola! Aqui tienes el enlace para tu Pantalla ${pantalla} de *${nombre}* (Aliado Tech):
-${url}`;
- window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank');
- }
+    function sendQrWhatsApp() {
+      const texto = `Hola! Aqui tienes el enlace corto para tu Pantalla ${CURRENT_QR_PANTALLA} de *${CURRENT_QR_NOMBRE}* (Aliado Tech):\n${CURRENT_QR_URL}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank');
+    }
 
- function renderAll() {
- const sel = document.getElementById('itAgencia');
- sel.innerHTML = STATE.agencias.map(a => `<option value="${a.id}">${a.id} - ${a.nombre}</option>`).join('');
+    function shareWA(idAgencia, nombre, pantalla = 1, tipo = 'carrusel') {
+      const url = buildShortUrl(idAgencia, pantalla, tipo);
+      const texto = `Hola! Aqui tienes el enlace para tu Pantalla ${pantalla} de *${nombre}* (Aliado Tech):\n${url}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank');
+    }
 
- document.getElementById('agTable').innerHTML = STATE.agencias.map((a, idx) => {
- const maxTv = Math.max(1, Number(a.maxPantallas || 1));
- const shortUrl = buildShortUrl(a.id, 1, 'carrusel');
- const optionsHtml = Array.from({ length: maxTv }, (_, i) => `<option value="${i + 1}">TV ${i + 1}</option>`).join('');
- return `
- <tr>
- <td>${a.id}</td><td>${a.nombre}</td>
- <td><span style="background:${a.colorPrimario};padding:2px 8px;">P</span> <span style="background:${a.colorSecundario};padding:2px 8px;">S</span></td>
- <td>${a.estado}</td><td>${maxTv}</td>
- <td>
- <select id="tvSel_${idx}" class="tv-select" onchange="updateRowTvLink(${idx}, '${a.id}', ${maxTv})">${optionsHtml}</select>
- <a id="tvLink_${idx}" class="tv-link" href="${shortUrl}" target="_blank">Abrir TV 1</a>
- <button class="qr" style="padding:6px 10px;" onclick="openQRByIndex(${idx})">QR</button>
- <button class="wa" style="padding:6px 10px;" onclick="shareWAByIndex(${idx})">WhatsApp</button>
- </td>
- <td><button class="sec" onclick="editAgenciaByIndex(${idx})">Editar</button></td>
- </tr>`;
- }).join('');
+    function renderAll() {
+      const sel = document.getElementById('itAgencia');
+      sel.innerHTML = STATE.agencias.map(a => `<option value="${a.id}">${a.id} - ${a.nombre}</option>`).join('');
 
- document.getElementById('usTable').innerHTML = STATE.usuarios.map(u => `
- <tr><td>${u.usuario}</td><td>${u.rol}</td><td>${u.idAgencia}</td></tr>`).join('');
+      document.getElementById('agTable').innerHTML = STATE.agencias.map((a, idx) => {
+        const maxTv = Math.max(1, Number(a.maxPantallas || 1));
+        const tipo = a.tipoNegocio || 'carrusel';
+        const shortUrl = buildShortUrl(a.id, 1, tipo);
+        const optionsHtml = Array.from({ length: maxTv }, (_, i) => `<option value="${i + 1}">TV ${i + 1}</option>`).join('');
+        return `
+          <tr>
+            <td>${a.id}</td><td>${a.nombre}</td><td>${tipo}</td>
+            <td><span style="background:${a.colorPrimario};padding:2px 8px;">P</span> <span style="background:${a.colorSecundario};padding:2px 8px;">S</span></td>
+            <td>${a.estado}</td><td>${maxTv}</td>
+            <td>
+              <select id="tvSel_${idx}" class="tv-select" onchange="updateRowTvLink(${idx}, '${a.id}', '${tipo}', ${maxTv})">${optionsHtml}</select>
+              <a id="tvLink_${idx}" class="tv-link" href="${shortUrl}" target="_blank">Abrir TV 1</a>
+              <button class="qr" style="padding:6px 10px;" onclick="openQRByIndex(${idx})">QR</button>
+              <button class="wa" style="padding:6px 10px;" onclick="shareWAByIndex(${idx})">WhatsApp</button>
+            </td>
+            <td>
+              <button class="sec" onclick="editAgenciaByIndex(${idx})">Editar</button>
+              <button class="ok" onclick="prepareUsuarioParaAgencia(${idx})">Crear Usuario</button>
+            </td>
+          </tr>`;
+      }).join('');
 
- document.getElementById('itTable').innerHTML = STATE.items.map((it, idx) => `
- <tr>
- <td>${it.idAgencia}</td><td>${it.destino}</td><td>S/ ${it.precio}</td><td>${it.pantalla}</td><td>${it.estado}</td>
- <td>
- <button class="sec" onclick="editItemByIndex(${idx})">Editar</button>
- <button onclick="deleteItemByIndex(${idx})">Borrar</button>
- </td>
- </tr>`).join('');
- }
+      document.getElementById('usTable').innerHTML = STATE.usuarios.map(u => `
+        <tr><td>${u.usuario}</td><td>${u.rol}</td><td>${u.idAgencia}</td></tr>`).join('');
 
- function openQRByIndex(idx) {
- const a = STATE.agencias[idx];
- if (!a) return;
- const pantalla = getSelectedPantalla(idx, a.maxPantallas);
- openQR(a.id, a.nombre || a.id, pantalla, 'carrusel');
- }
+      document.getElementById('itTable').innerHTML = STATE.items.map((it, idx) => `
+        <tr>
+          <td>${it.idAgencia}</td><td>${it.destino}</td><td>S/ ${it.precio}</td><td>${it.pantalla}</td><td>${it.estado}</td>
+          <td>
+            <button class="sec" onclick="editItemByIndex(${idx})">Editar</button>
+            <button onclick="deleteItemByIndex(${idx})">Borrar</button>
+          </td>
+        </tr>`).join('');
+    }
 
- function shareWAByIndex(idx) {
- const a = STATE.agencias[idx];
- if (!a) return;
- const pantalla = getSelectedPantalla(idx, a.maxPantallas);
- shareWA(a.id, a.nombre || a.id, pantalla);
- }
+    function openQRByIndex(idx) {
+      const a = STATE.agencias[idx];
+      if (!a) return;
+      openQR(a.id, a.nombre || a.id, getSelectedPantalla(idx, a.maxPantallas), a.tipoNegocio || 'carrusel');
+    }
 
- function editAgenciaByIndex(idx) {
- const a = STATE.agencias[idx];
- if (!a) return;
- editAgencia(a);
- }
+    function shareWAByIndex(idx) {
+      const a = STATE.agencias[idx];
+      if (!a) return;
+      shareWA(a.id, a.nombre || a.id, getSelectedPantalla(idx, a.maxPantallas), a.tipoNegocio || 'carrusel');
+    }
 
- function editItemByIndex(idx) {
- const it = STATE.items[idx];
- if (!it) return;
- editItem(it);
- }
+    function editAgenciaByIndex(idx) {
+      const a = STATE.agencias[idx];
+      if (!a) return;
+      agId.value = a.id; agNombre.value = a.nombre; agTipo.value = a.tipoNegocio || 'carrusel';
+      agLogo.value = a.logo || ''; agPrim.value = a.colorPrimario || '#0b3d91';
+      agSec.value = a.colorSecundario || '#e31837'; agEstado.value = a.estado || 'Activo';
+      agMax.value = a.maxPantallas || 1;
+    }
 
- function deleteItemByIndex(idx) {
- const it = STATE.items[idx];
- if (!it) return;
- deleteItem(it.id);
- }
+    function prepareUsuarioParaAgencia(idx) {
+      const a = STATE.agencias[idx];
+      if (!a) return;
+      showTab('tabUsuarios');
+      usName.value = a.id.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase() + '_admin';
+      usRol.value = 'cliente';
+      usAgencia.value = a.id;
+      usPass.focus();
+    }
 
- function editAgencia(a) {
- agId.value = a.id; agNombre.value = a.nombre; agLogo.value = a.logo || '';
- agPrim.value = a.colorPrimario || '#0b3d91'; agSec.value = a.colorSecundario || '#e31837';
- agEstado.value = a.estado || 'Activo'; agMax.value = a.maxPantallas || 1;
- }
+    function editItemByIndex(idx) {
+      const it = STATE.items[idx];
+      if (!it) return;
+      itRowIndex.value = it.rowIndex; itId.value = it.id; itAgencia.value = it.idAgencia;
+      itDestino.value = it.destino; itHora.value = it.hora; itPrecio.value = it.precio;
+      itEstado.value = it.estado; itPantalla.value = it.pantalla;
+      itImagen.value = it.imagen || ''; itDesc.value = it.descripcion || '';
+    }
 
- async function saveAgencia() {
- const data = await apiPost({
- action: 'save_agencia',
- agencia: {
- id: agId.value.trim(), nombre: agNombre.value.trim(), logo: agLogo.value.trim(),
- colorPrimario: agPrim.value, colorSecundario: agSec.value,
- estado: agEstado.value, maxPantallas: Number(agMax.value || 1)
- }
- });
- document.getElementById('appMsg').textContent = data.ok ? 'Agencia guardada' : data.error;
- if (data.ok) refreshData();
- }
+    function deleteItemByIndex(idx) {
+      const it = STATE.items[idx];
+      if (!it) return;
+      deleteItem(it.id);
+    }
 
- async function saveUsuario() {
- const rawPass = usPass.value;
- const data = await apiPost({
- action: 'save_usuario',
- usuarioData: { usuario: usName.value.trim(), password: rawPass, rol: usRol.value, idAgencia: usAgencia.value.trim() }
- });
- document.getElementById('appMsg').textContent = data.ok ? 'Usuario guardado' : data.error;
- usPass.value = '';
- if (data.ok) refreshData();
- }
+    async function saveAgencia() {
+      const data = await apiPost({
+        action: 'save_agencia',
+        agencia: {
+          id: agId.value.trim(), nombre: agNombre.value.trim(), tipoNegocio: agTipo.value,
+          logo: agLogo.value.trim(), colorPrimario: agPrim.value, colorSecundario: agSec.value,
+          estado: agEstado.value, maxPantallas: Number(agMax.value || 1)
+        }
+      });
+      document.getElementById('appMsg').textContent = data.ok ? 'Agencia guardada' : data.error;
+      if (data.ok) refreshData();
+    }
 
- function editItem(it) {
- itRowIndex.value = it.rowIndex; itId.value = it.id; itAgencia.value = it.idAgencia;
- itDestino.value = it.destino; itHora.value = it.hora; itPrecio.value = it.precio;
- itEstado.value = it.estado; itPantalla.value = it.pantalla; itImagen.value = it.imagen || ''; itDesc.value = it.descripcion || '';
- }
+    async function saveUsuario() {
+      const rawPass = usPass.value;
+      const data = await apiPost({
+        action: 'save_usuario',
+        usuarioData: { usuario: usName.value.trim(), password: rawPass, rol: usRol.value, idAgencia: usAgencia.value.trim() }
+      });
+      document.getElementById('appMsg').textContent = data.ok ? 'Usuario guardado' : data.error;
+      usPass.value = '';
+      if (data.ok) refreshData();
+    }
 
- function clearItemForm() {
- itRowIndex.value = ''; itId.value = ''; itDestino.value = ''; itHora.value = '';
- itPrecio.value = ''; itEstado.value = 'Disponible'; itPantalla.value = 1; itImagen.value = ''; itDesc.value = '';
- }
+    function clearItemForm() {
+      itRowIndex.value = ''; itId.value = ''; itDestino.value = ''; itHora.value = '';
+      itPrecio.value = ''; itEstado.value = 'Disponible'; itPantalla.value = 1;
+      itImagen.value = ''; itImagenFile.value = ''; itImgPreview.classList.add('hidden'); itDesc.value = '';
+    }
 
- async function saveItem() {
- const data = await apiPost({
- action: 'save_item',
- item: {
- rowIndex: itRowIndex.value, id: itId.value.trim(), idAgencia: itAgencia.value,
- destino: itDestino.value.trim(), hora: itHora.value.trim(), precio: itPrecio.value.trim(),
- estado: itEstado.value.trim(), pantalla: Number(itPantalla.value || 1),
- imagen: itImagen.value.trim(), descripcion: itDesc.value.trim()
- }
- });
- document.getElementById('appMsg').textContent = data.ok ? 'Producto guardado' : data.error;
- if (data.ok) { clearItemForm(); refreshData(); }
- }
+    async function saveItem() {
+      const data = await apiPost({
+        action: 'save_item',
+        item: {
+          rowIndex: itRowIndex.value, id: itId.value.trim(), idAgencia: itAgencia.value,
+          destino: itDestino.value.trim(), hora: itHora.value.trim(), precio: itPrecio.value.trim(),
+          estado: itEstado.value.trim(), pantalla: Number(itPantalla.value || 1),
+          imagen: itImagen.value.trim(), descripcion: itDesc.value.trim()
+        }
+      });
+      document.getElementById('appMsg').textContent = data.ok ? 'Producto guardado' : data.error;
+      if (data.ok) { clearItemForm(); refreshData(); }
+    }
 
- async function deleteItem(id) {
- const data = await apiPost({ action: 'delete_item', id });
- document.getElementById('appMsg').textContent = data.ok ? 'Eliminado' : data.error;
- if (data.ok) refreshData();
- }
+    async function deleteItem(id) {
+      const data = await apiPost({ action: 'delete_item', id });
+      document.getElementById('appMsg').textContent = data.ok ? 'Eliminado' : data.error;
+      if (data.ok) refreshData();
+    }
 
- document.getElementById('qrModal').classList.add('hidden');
- const saved = localStorage.getItem('aliado_session');
- if (saved) {
- try {
- SESSION = JSON.parse(saved);
- if (SESSION && SESSION.token) enterApp();
- else localStorage.removeItem('aliado_session');
- } catch (e) {
- localStorage.removeItem('aliado_session');
- }
- }
- </script>
+    document.getElementById('qrModal').classList.add('hidden');
+    const saved = localStorage.getItem('aliado_session');
+    if (saved) {
+      try {
+        SESSION = JSON.parse(saved);
+        if (SESSION && SESSION.token) enterApp();
+        else localStorage.removeItem('aliado_session');
+      } catch (e) {
+        localStorage.removeItem('aliado_session');
+      }
+    }
+  </script>
 </body>
 </html>
