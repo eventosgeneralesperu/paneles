@@ -6,7 +6,7 @@
  <title>Panel Aliado Tech - Carteleria Digital</title>
  <style>
  body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
- .box { max-width: 1180px; margin: 0 auto; background: #1e293b; border-radius: 12px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+ .box { max-width: 1220px; margin: 0 auto; background: #1e293b; border-radius: 12px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
  .login-box { max-width: 400px; margin: 80px auto; }
  h1, h2, h3 { margin-top: 0; }
  input, select, button { padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; margin: 4px 0; }
@@ -22,6 +22,7 @@
  .hidden { display: none !important; }
  .msg { margin-top: 10px; color: #facc15; font-weight: bold; }
  .tv-link { color: #38bdf8; text-decoration: none; font-weight: bold; margin-right: 6px; }
+ .tv-select { padding: 6px 8px; margin: 0 6px 0 0; border-radius: 6px; font-size: 13px; }
  .modal-bg {
  position: fixed; inset: 0; background: rgba(0,0,0,0.75);
  display: flex; align-items: center; justify-content: center; z-index: 999;
@@ -144,6 +145,7 @@
  let STATE = { agencias: [], items: [], usuarios: [] };
  let CURRENT_QR_URL = "";
  let CURRENT_QR_NOMBRE = "";
+ let CURRENT_QR_PANTALLA = 1;
 
  async function apiPost(payload) {
  if (SESSION && SESSION.token) payload.token = SESSION.token;
@@ -199,10 +201,27 @@
  return `${BASE_TV_URL}go.html?c=${encodeURIComponent(idAgencia)}&p=${pantalla}&t=${tipo}`;
  }
 
+ function getSelectedPantalla(idx, maxPantallas) {
+ const el = document.getElementById(`tvSel_${idx}`);
+ const maxVal = Math.max(1, Number(maxPantallas || 1));
+ const val = el ? Number(el.value || 1) : 1;
+ return Math.min(Math.max(1, val), maxVal);
+ }
+
+ function updateRowTvLink(idx, idAgencia, maxPantallas) {
+ const pantalla = getSelectedPantalla(idx, maxPantallas);
+ const linkEl = document.getElementById(`tvLink_${idx}`);
+ if (linkEl) {
+ linkEl.href = buildShortUrl(idAgencia, pantalla, 'carrusel');
+ linkEl.textContent = `Abrir TV ${pantalla}`;
+ }
+ }
+
  function openQR(idAgencia, nombre, pantalla = 1, tipo = 'carrusel') {
+ CURRENT_QR_PANTALLA = pantalla;
  CURRENT_QR_URL = buildShortUrl(idAgencia, pantalla, tipo);
  CURRENT_QR_NOMBRE = nombre;
- document.getElementById('qrTitle').textContent = nombre;
+ document.getElementById('qrTitle').textContent = `${nombre} · TV ${pantalla}`;
  document.getElementById('qrUrlText').textContent = CURRENT_QR_URL;
  document.getElementById('qrImg').src =
  `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(CURRENT_QR_URL)}`;
@@ -219,13 +238,15 @@
  }
 
  function sendQrWhatsApp() {
- const texto = `Hola! Aqui tienes el enlace corto para tu pantalla de *${CURRENT_QR_NOMBRE}* (Aliado Tech):\n${CURRENT_QR_URL}`;
+ const texto = `Hola! Aqui tienes el enlace corto para tu Pantalla ${CURRENT_QR_PANTALLA} de *${CURRENT_QR_NOMBRE}* (Aliado Tech):
+${CURRENT_QR_URL}`;
  window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank');
  }
 
- function shareWA(idAgencia, nombre) {
- const url = buildShortUrl(idAgencia, 1, 'carrusel');
- const texto = `Hola! Aqui tienes el enlace para tu pantalla de *${nombre}* (Aliado Tech):\n${url}`;
+ function shareWA(idAgencia, nombre, pantalla = 1) {
+ const url = buildShortUrl(idAgencia, pantalla, 'carrusel');
+ const texto = `Hola! Aqui tienes el enlace para tu Pantalla ${pantalla} de *${nombre}* (Aliado Tech):
+${url}`;
  window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank');
  }
 
@@ -234,14 +255,17 @@
  sel.innerHTML = STATE.agencias.map(a => `<option value="${a.id}">${a.id} - ${a.nombre}</option>`).join('');
 
  document.getElementById('agTable').innerHTML = STATE.agencias.map((a, idx) => {
+ const maxTv = Math.max(1, Number(a.maxPantallas || 1));
  const shortUrl = buildShortUrl(a.id, 1, 'carrusel');
+ const optionsHtml = Array.from({ length: maxTv }, (_, i) => `<option value="${i + 1}">TV ${i + 1}</option>`).join('');
  return `
  <tr>
  <td>${a.id}</td><td>${a.nombre}</td>
  <td><span style="background:${a.colorPrimario};padding:2px 8px;">P</span> <span style="background:${a.colorSecundario};padding:2px 8px;">S</span></td>
- <td>${a.estado}</td><td>${a.maxPantallas}</td>
+ <td>${a.estado}</td><td>${maxTv}</td>
  <td>
- <a class="tv-link" href="${shortUrl}" target="_blank">Abrir TV</a>
+ <select id="tvSel_${idx}" class="tv-select" onchange="updateRowTvLink(${idx}, '${a.id}', ${maxTv})">${optionsHtml}</select>
+ <a id="tvLink_${idx}" class="tv-link" href="${shortUrl}" target="_blank">Abrir TV 1</a>
  <button class="qr" style="padding:6px 10px;" onclick="openQRByIndex(${idx})">QR</button>
  <button class="wa" style="padding:6px 10px;" onclick="shareWAByIndex(${idx})">WhatsApp</button>
  </td>
@@ -265,13 +289,15 @@
  function openQRByIndex(idx) {
  const a = STATE.agencias[idx];
  if (!a) return;
- openQR(a.id, a.nombre || a.id, 1, 'carrusel');
+ const pantalla = getSelectedPantalla(idx, a.maxPantallas);
+ openQR(a.id, a.nombre || a.id, pantalla, 'carrusel');
  }
 
  function shareWAByIndex(idx) {
  const a = STATE.agencias[idx];
  if (!a) return;
- shareWA(a.id, a.nombre || a.id);
+ const pantalla = getSelectedPantalla(idx, a.maxPantallas);
+ shareWA(a.id, a.nombre || a.id, pantalla);
  }
 
  function editAgenciaByIndex(idx) {
