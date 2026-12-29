@@ -19,6 +19,7 @@
     .tabs button { margin-right: 8px; }
     table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
     th, td { border-bottom: 1px solid #334155; padding: 8px; text-align: left; }
+    .group-row td { background: #0f172a; color: #38bdf8; font-weight: bold; }
     .hidden { display: none !important; }
     .msg { margin-top: 10px; color: #facc15; font-weight: bold; }
     .tv-link { color: #38bdf8; text-decoration: none; font-weight: bold; margin-right: 6px; }
@@ -117,6 +118,21 @@
         <button class="ok" onclick="saveItem()">Guardar Producto</button>
         <button class="sec" onclick="clearItemForm()">Limpiar</button>
       </div>
+
+      <div class="row" style="margin-top:14px;">
+        <label for="filterAgencia">Filtrar cliente:</label>
+        <select id="filterAgencia" onchange="renderItemsTable()">
+          <option value="">Todos los clientes</option>
+        </select>
+        <label for="filterPantalla">Pantalla:</label>
+        <select id="filterPantalla" onchange="renderItemsTable()">
+          <option value="">Todas las TV</option>
+          <option value="1">TV 1</option>
+          <option value="2">TV 2</option>
+          <option value="3">TV 3</option>
+        </select>
+      </div>
+
       <table><thead><tr><th>Agencia</th><th>Producto</th><th>Precio</th><th>TV</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="itTable"></tbody></table>
     </div>
 
@@ -291,7 +307,12 @@
 
     function renderAll() {
       const sel = document.getElementById('itAgencia');
-      sel.innerHTML = STATE.agencias.map(a => `<option value="${a.id}">${a.id} - ${a.nombre}</option>`).join('');
+      const filterSel = document.getElementById('filterAgencia');
+      const currentFilter = filterSel.value;
+      const optionsAg = STATE.agencias.map(a => `<option value="${a.id}">${a.id} - ${a.nombre}</option>`).join('');
+      sel.innerHTML = optionsAg;
+      filterSel.innerHTML = `<option value="">Todos los clientes</option>` + optionsAg;
+      if (currentFilter) filterSel.value = currentFilter;
 
       document.getElementById('agTable').innerHTML = STATE.agencias.map((a, idx) => {
         const maxTv = Math.max(1, Number(a.maxPantallas || 1));
@@ -319,14 +340,36 @@
       document.getElementById('usTable').innerHTML = STATE.usuarios.map(u => `
         <tr><td>${u.usuario}</td><td>${u.rol}</td><td>${u.idAgencia}</td></tr>`).join('');
 
-      document.getElementById('itTable').innerHTML = STATE.items.map((it, idx) => `
-        <tr>
-          <td>${it.idAgencia}</td><td>${it.destino}</td><td>S/ ${it.precio}</td><td>${it.pantalla}</td><td>${it.estado}</td>
-          <td>
-            <button class="sec" onclick="editItemByIndex(${idx})">Editar</button>
-            <button onclick="deleteItemByIndex(${idx})">Borrar</button>
-          </td>
-        </tr>`).join('');
+      renderItemsTable();
+    }
+
+    function renderItemsTable() {
+      const agFilter = document.getElementById('filterAgencia').value;
+      const tvFilter = document.getElementById('filterPantalla').value;
+
+      const filtered = STATE.items
+        .filter(it => (!agFilter || it.idAgencia === agFilter) && (!tvFilter || String(it.pantalla) === tvFilter))
+        .sort((a, b) => a.idAgencia.localeCompare(b.idAgencia) || Number(a.pantalla) - Number(b.pantalla));
+
+      let lastGroup = '';
+      let html = '';
+      filtered.forEach(it => {
+        const groupKey = `${it.idAgencia} · TV ${it.pantalla}`;
+        if (groupKey !== lastGroup) {
+          html += `<tr class="group-row"><td colspan="6">${groupKey}</td></tr>`;
+          lastGroup = groupKey;
+        }
+        const origIdx = STATE.items.indexOf(it);
+        html += `
+          <tr>
+            <td>${it.idAgencia}</td><td>${it.destino}</td><td>S/ ${it.precio}</td><td>${it.pantalla}</td><td>${it.estado}</td>
+            <td>
+              <button class="sec" onclick="editItemByIndex(${origIdx})">Editar</button>
+              <button onclick="deleteItemByIndex(${origIdx})">Borrar</button>
+            </td>
+          </tr>`;
+      });
+      document.getElementById('itTable').innerHTML = html || `<tr><td colspan="6">Sin productos para este filtro.</td></tr>`;
     }
 
     function openQRByIndex(idx) {
